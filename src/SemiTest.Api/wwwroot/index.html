@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SemiTest — Semiconductor Automated Test Bench & Safety Interlock</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <h1>SemiTest <span class="badge badge-info">Modular Monolith</span></h1>
+        <p>Industrial Automated Semiconductor Test Bench & Safety Orchestrator</p>
+      </div>
+    </div>
+    <div class="header-status">
+      <div class="status-indicator">
+        <span class="dot"></span>
+        <span>Bench Instrument: <strong>SIM-SMU-2400</strong></span>
+      </div>
+      <a href="/scalar/v1" target="_blank" class="api-link">API Console (Scalar) ↗</a>
+    </div>
+  </header>
+
+  <!-- Main Workstation Layout -->
+  <main class="app-container">
+
+    <!-- Left Column: Test Setup & Control Deck -->
+    <div class="column-left">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">1. Device Under Test (DUT)</span>
+          <span class="badge badge-info" id="dutBadge">MOSFET</span>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label" for="deviceSelect">Select Physical / Simulated DUT:</label>
+            <select id="deviceSelect" class="form-select">
+              <option value="1">SN-MOSFET-2026-001 (DEMO-MOSFET)</option>
+              <option value="2">SN-DIODE-2026-002 (DEMO-DIODE)</option>
+            </select>
+          </div>
+
+          <div class="card-spec-detail" id="safetyLimitsBox">
+            <div class="spec-prop">
+              <span class="spec-prop-label">Safety Profile:</span>
+              <span class="spec-prop-val" id="profileName">MOSFET-Standard-Limits</span>
+            </div>
+            <div class="spec-prop">
+              <span class="spec-prop-label">Max Permitted Voltage:</span>
+              <span class="spec-prop-val" id="profileMaxV">5.0 V</span>
+            </div>
+            <div class="spec-prop">
+              <span class="spec-prop-label">Max Permitted Current:</span>
+              <span class="spec-prop-val" id="profileMaxI">1.0 A</span>
+            </div>
+            <div class="spec-prop">
+              <span class="spec-prop-label">Max Power Dissipation:</span>
+              <span class="spec-prop-val" id="profileMaxP">5.0 W</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">2. Test Specification & Presets</span>
+        </div>
+        <div class="panel-body">
+          <label class="form-label">Quick Demonstration Presets:</label>
+          <div class="presets-grid">
+            <button class="preset-btn active" data-preset="mosfet-pass">
+              <span>🌟 1. MOSFET DC Verification</span>
+              <span class="preset-expected" style="color: var(--accent-green);">PASS</span>
+            </button>
+            <button class="preset-btn" data-preset="overvoltage-reject">
+              <span>⚠️ 2. Overvoltage Safety Violation</span>
+              <span class="preset-expected" style="color: var(--accent-red);">REJECTED</span>
+            </button>
+            <button class="preset-btn" data-preset="die-fail">
+              <span>❌ 3. Defective High-Leakage Die</span>
+              <span class="preset-expected" style="color: var(--accent-red);">FAIL</span>
+            </button>
+            <button class="preset-btn" data-preset="diode-pass">
+              <span>⚡ 4. High-Voltage Power Diode</span>
+              <span class="preset-expected" style="color: var(--accent-green);">PASS</span>
+            </button>
+            <button class="preset-btn" data-preset="gpib-fault">
+              <span>🔌 5. Instrument Disconnection Fault</span>
+              <span class="preset-expected" style="color: var(--accent-amber);">FAULTED</span>
+            </button>
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; margin-bottom: 0.35rem;">
+              <label class="form-label" style="margin:0;">Specification JSON (Editable):</label>
+              <button id="btnValidateJson" style="background:none; border:none; color:var(--accent-cyan); font-size:0.75rem; cursor:pointer;">Validate Schema</button>
+            </div>
+            <textarea id="specJsonEditor" class="form-textarea" spellcheck="false"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Simulation Pace & Execution Options:</label>
+            <div style="display:flex; gap: 0.5rem; align-items:center; margin-bottom:0.4rem;">
+              <span style="font-size:0.75rem; color:var(--text-muted);">Step Delay:</span>
+              <input type="range" id="delaySlider" min="10" max="600" value="150" style="flex:1;">
+              <span id="delayLabel" style="font-family:var(--font-mono); font-size:0.75rem; width:45px;">150ms</span>
+            </div>
+            <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.8rem; cursor:pointer;">
+              <input type="checkbox" id="chkStopOnFail">
+              <span>Stop on First Failure</span>
+            </label>
+          </div>
+
+          <button id="btnExecuteRun" class="btn-execute">
+            <span>▶</span>
+            <span>Execute Test Sequence</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Column: Live Execution & Bench Instrumentation -->
+    <div class="column-center">
+      <!-- State Machine Progression Flow -->
+      <div class="state-machine-deck" id="stateDeck">
+        <div class="state-node" id="snCreated">
+          <div class="state-dot">1</div>
+          <span class="state-name">Created</span>
+        </div>
+        <div style="color:var(--border-color);">➔</div>
+        <div class="state-node" id="snValidating">
+          <div class="state-dot">2</div>
+          <span class="state-name">Validating</span>
+        </div>
+        <div style="color:var(--border-color);">➔</div>
+        <div class="state-node" id="snSafetyChecking">
+          <div class="state-dot">3</div>
+          <span class="state-name">Safety Check</span>
+        </div>
+        <div style="color:var(--border-color);">➔</div>
+        <div class="state-node" id="snReady">
+          <div class="state-dot">4</div>
+          <span class="state-name">Bench Ready</span>
+        </div>
+        <div style="color:var(--border-color);">➔</div>
+        <div class="state-node" id="snRunning">
+          <div class="state-dot">5</div>
+          <span class="state-name">Running</span>
+        </div>
+        <div style="color:var(--border-color);">➔</div>
+        <div class="state-node" id="snOutcome">
+          <div class="state-dot">✔</div>
+          <span class="state-name" id="outcomeName">Outcome</span>
+        </div>
+      </div>
+
+      <!-- Live Digital SMU Bench Instrument Readout -->
+      <div class="smu-bench">
+        <div class="smu-header">
+          <span class="smu-brand">KEYTH / SIM-SMU-2400 HIGH-PRECISION BENCH METER</span>
+          <span id="smuStatusPill" class="badge badge-info">IDLE</span>
+        </div>
+        <div class="smu-grid">
+          <div class="smu-display">
+            <span class="smu-label">Stimulus Applied</span>
+            <span class="smu-value" id="smuStimulus">0.000</span>
+            <span class="smu-unit" id="smuStimulusUnit">V</span>
+          </div>
+          <div class="smu-display">
+            <span class="smu-label">Observed Measurement</span>
+            <span class="smu-value" id="smuMeasurement" style="color: var(--accent-green);">0.000</span>
+            <span class="smu-unit" id="smuMeasurementUnit">uA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step Results Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Test Step Results</span>
+          <span id="runOverallResultBadge" class="badge badge-info">NO RUN ACTIVE</span>
+        </div>
+        <div class="panel-body">
+          <div id="stepResultsContainer" class="steps-container">
+            <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 2rem 0;">
+              Click "Execute Test Sequence" above to start bench orchestration.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Audit Trail & Yield Analytics -->
+    <div class="column-right">
+      <!-- Yield Metrics -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Yield & Reliability Metrics</span>
+        </div>
+        <div class="panel-body">
+          <div class="yield-deck">
+            <div class="yield-box">
+              <div class="yield-num" id="statYield" style="color: var(--accent-green);">100%</div>
+              <div class="yield-title">Yield Rate</div>
+            </div>
+            <div class="yield-box">
+              <div class="yield-num" id="statTotal">0</div>
+              <div class="yield-title">Total Runs</div>
+            </div>
+            <div class="yield-box">
+              <div class="yield-num" id="statPassed" style="color: var(--accent-green);">0</div>
+              <div class="yield-title">Passed</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
+            <span>Failed: <strong id="statFailed" style="color:var(--accent-red);">0</strong></span>
+            <span>Faulted: <strong id="statFaulted" style="color:var(--accent-amber);">0</strong></span>
+            <span>Safety Interlock Rejections: <strong id="statRejected" style="color:var(--accent-purple);">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chronological Traceability Audit Trail -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Traceability Event Stream</span>
+          <span class="badge badge-info" id="eventCountBadge">0 Events</span>
+        </div>
+        <div class="panel-body">
+          <div class="events-stream" id="eventsStream">
+            <p style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 1.5rem 0;">
+              Execution events will appear here in real time.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    SemiTest Modular Monolith — Built with Clean Architecture in C# and .NET 10. Abstracted hardware bench simulation with strict physical safety verification.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

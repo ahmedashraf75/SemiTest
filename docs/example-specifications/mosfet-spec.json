@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "specificationCode": "MOSFET-TEST-001",
+  "version": 1,
+  "deviceModel": "DEMO-MOSFET",
+  "steps": [
+    {
+      "stepCode": "LEAK-001",
+      "parameter": "leakage_current",
+      "unit": "uA",
+      "minimum": 0.0,
+      "maximum": 10.0,
+      "stimulus": {
+        "voltage": 4.0,
+        "unit": "V"
+      }
+    },
+    {
+      "stepCode": "RDSON-001",
+      "parameter": "on_resistance",
+      "unit": "mOhm",
+      "minimum": 10.0,
+      "maximum": 35.0,
+      "stimulus": {
+        "voltage": 4.5,
+        "unit": "V",
+        "current": 0.5,
+        "currentUnit": "A"
+      }
+    }
+  ]
+}

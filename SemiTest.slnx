@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SemiTest.Api/SemiTest.Api.csproj" />
+    <Project Path="src/SemiTest.Application/SemiTest.Application.csproj" />
+    <Project Path="src/SemiTest.Domain/SemiTest.Domain.csproj" />
+    <Project Path="src/SemiTest.Infrastructure/SemiTest.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SemiTest.Application.Tests/SemiTest.Application.Tests.csproj" />
+    <Project Path="tests/SemiTest.Domain.Tests/SemiTest.Domain.Tests.csproj" />
+    <Project Path="tests/SemiTest.Infrastructure.Tests/SemiTest.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

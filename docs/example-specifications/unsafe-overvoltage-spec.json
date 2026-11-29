@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "specificationCode": "UNSAFE-OVERVOLTAGE-001",
+  "version": 1,
+  "deviceModel": "DEMO-MOSFET",
+  "steps": [
+    {
+      "stepCode": "DANGEROUS-STEP",
+      "parameter": "leakage_current",
+      "unit": "uA",
+      "minimum": 0.0,
+      "maximum": 10.0,
+      "stimulus": {
+        "voltage": 8.0,
+        "unit": "V"
+      }
+    }
+  ]
+}

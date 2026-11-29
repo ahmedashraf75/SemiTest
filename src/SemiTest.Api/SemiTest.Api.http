@@ -1,0 +1,6 @@
+@SemiTest.Api_HostAddress = http://localhost:5211
+
+GET {{SemiTest.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

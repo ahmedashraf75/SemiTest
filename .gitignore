@@ -1,0 +1,15 @@
+# .gitignore for .NET
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+.vscode/
+*.sqlite
+*.db
+*.db-shm
+*.db-wal
+TestResults/

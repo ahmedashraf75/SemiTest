@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: semitest-bench
+    env: docker
+    plan: free
+    dockerfilePath: Dockerfile
+    healthCheckPath: /api/reports/yield
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
